@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Todo App</title>
+    <style>
+        body {
+            background-color: whitesmoke;
+            font-family: Arial, sans-serif;
+        }
+
+        .todo {
+            border: 1px dashed black;
+            margin: 10px;
+            padding: 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo:hover {
+            box-shadow: 3px 3px 8px grey;
+        }
+
+        #add-todo-button {
+            background-color: brown;
+            color: white;
+            border-radius: 30px;
+            border: none;
+            padding: 5px 15px;
+            cursor: pointer;
+        }
+
+        #add-todo-button:hover {
+            background-color: darkred;
+        }
+
+        .new-todo {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: lightcoral;
+            padding: 10px 40px;
+            text-align: center;
+        }
+
+        .todo-container {
+            height: 250px;
+            overflow-y: auto;
+            margin-bottom: 70px;
+        }
+
+        .heading {
+            text-align: center;
+            color: orangered;
+        }
+
+        .dustbin {
+            height: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1 class="heading">ToDo-App</h1>
+
+    <div class="todo-container" id="todo-container"></div>
+
+    <div class="new-todo">
+        <input type="text" id="new-todo-input" placeholder="New todo item" />
+        <button id="add-todo-button" onclick="addToDoItem()">Add Todo</button>
+    </div>
+
+    <script>
+        const todoContainer = document.getElementById("todo-container");
+
+        function loadToDoItems() {
+            const TODO_ITEMS = JSON.parse(
+                localStorage.getItem("TODO_ITEMS")
+            ) || [];
+
+            todoContainer.innerHTML = "";
+
+            for (let i = 0; i < TODO_ITEMS.length; i++) {
+                const currentItem = TODO_ITEMS[i];
+
+                todoContainer.innerHTML += `
+                    <div class="todo">
+                        ${currentItem}
+                        <img src="dustbin.png" 
+                             class="dustbin" 
+                             onclick="deleteToDoItem(${i})" />
+                    </div>
+                `;
+            }
+        }
+
+        function addToDoItem() {
+            const todInputElement = document.getElementById("new-todo-input");
+            const value = todInputElement.value.trim();
+
+            if (value === "") {
+                alert("Please enter a todo item!");
+                return;
+            }
+
+            const storedToDoItems = JSON.parse(
+                localStorage.getItem("TODO_ITEMS")
+            ) || [];
+
+            storedToDoItems.push(value);
+
+            localStorage.setItem(
+                "TODO_ITEMS",
+                JSON.stringify(storedToDoItems)
+            );
+
+            todInputElement.value = "";
+            loadToDoItems();
+        }
+
+        function deleteToDoItem(index) {
+            const storedToDoItems = JSON.parse(
+                localStorage.getItem("TODO_ITEMS")
+            ) || [];
+
+            storedToDoItems.splice(index, 1);
+
+            localStorage.setItem(
+                "TODO_ITEMS",
+                JSON.stringify(storedToDoItems)
+            );
+
+            loadToDoItems();
+        }
+
+        loadToDoItems();
+    </script>
+</body>
+
+</html>
